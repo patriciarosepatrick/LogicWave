@@ -1,0 +1,1 @@
+{"name":"resource-exchange","version":"1.0.0","private":true,"type":"module","engines":{"node":"22.x"},"scripts":{"start":"node --env-file-if-exists=.env server.js","test":"node --test","build":"node --check public/app.js && node --check api/index.js"},"dependencies":{"pg":"^8.16.3"}}
