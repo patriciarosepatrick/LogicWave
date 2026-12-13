@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import handler from './api/index.js';
 
-const assets = { '/': ['index.html', 'text/html'], '/app.js': ['app.js', 'text/javascript'], '/styles.css': ['styles.css', 'text/css'], '/resource-logo.png': ['resource-logo.png', 'image/png'], '/resource-emblem.svg': ['resource-emblem.svg', 'image/svg+xml'] };
+const assets = { '/': ['index.html', 'text/html'], '/resource-client.js': ['resource-client.js', 'text/javascript'], '/styles.css': ['styles.css', 'text/css'], '/resource-logo.png': ['resource-logo.png', 'image/png'], '/resource-emblem.svg': ['resource-emblem.svg', 'image/svg+xml'] };
 createServer(async (req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
   if (path.startsWith('/api/')) return handler(req, res);
