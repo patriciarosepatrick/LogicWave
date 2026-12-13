@@ -77,7 +77,7 @@ async function authenticate(db, route, body, req, res) {
 }
 
 async function handle(db, route, method, body, req, res) {
-  if (route==='config' && method==='GET') return { families,cities:Object.keys(cities),frequencies:Object.keys(frequencies),industryTypes,demo:demoEnabled() };
+
   if (method==='POST' && ['login','signup','demo'].includes(route)) {
     if (route==='demo' || (route==='login' && demoEnabled() && typeof body.email==='string' && body.email.toLowerCase().endsWith('@demo.resource.test'))) await seed(db);
     return authenticate(db,route,body,req,res);
@@ -238,6 +238,9 @@ export default async function handler(req,res) {
       check(req.headers['sec-fetch-site']!=='cross-site','Cross-origin request denied.',403);
       if (req.headers.origin) check(new URL(req.headers.origin).host===req.headers.host,'Cross-origin request denied.',403);
     }
+    if (route==='config' && req.method==='GET') {
+      return res.end(JSON.stringify({families,cities:Object.keys(cities),frequencies:Object.keys(frequencies),industryTypes,demo:demoEnabled()}));
+    }
     const body = await readBody(req);
     const result = await transaction(db=>handle(db,route,req.method,body,req,res));
     if (result.authError) check(false,'Email or password is incorrect.',401);
@@ -250,6 +253,10 @@ export default async function handler(req,res) {
     res.end(JSON.stringify(result));
   } catch (error) {
     if (!error.status) console.error(error);
+    if (error.code==='DATABASE_NOT_CONFIGURED') {
+      res.statusCode=503;
+      return res.end(JSON.stringify({error:'The ReSource database is not configured for this deployment.'}));
+    }
     res.statusCode = error.status || 500;
     res.end(JSON.stringify({error:error.status?error.message:'An unexpected error occurred. Try again.'}));
   }

@@ -1,3 +1,4 @@
+import { industryTypes } from '../public/industry-types.js';
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
 import { cities, families, frequencies } from './matching.js';
 
@@ -26,12 +27,7 @@ const choice = (value, label, options) => {
   return value;
 };
 export const publicUser = ({ password, ...user }) => user;
-export const industryTypes = [
-  'Textile and Garments','Food and Beverage','Automobile and Automotive','Chemical and Petrochemical',
-  'Pharmaceutical','Plastic and Polymer','Paper and Pulp','Metal and Steel','Construction and Building Materials',
-  'Electronics and Electrical','Agriculture and Fertilizers','Cement and Ceramics','Packaging','Oil and Gas',
-  'Power and Energy','Mining and Minerals','Leather and Footwear','Glass Manufacturing','Furniture and Wood','Other Industries'
-];
+export { industryTypes };
 export const roles = ['supplier','consumer','both'];
 export const industryRole = value => choice(value,'role',roles);
 export function emailAddress(value) {

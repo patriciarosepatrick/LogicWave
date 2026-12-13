@@ -1,3 +1,5 @@
+import { industryTypes } from './industry-types.js';
+
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 const toast = document.querySelector('#toast');
@@ -28,8 +30,9 @@ let loadError = '';
 
 async function api(route,method='GET',body={}) {
   const response = await fetch(endpoint(route),method==='GET'?{}:{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const result = await response.json();
-  if (!response.ok) throw Object.assign(new Error(result.error),{status:response.status});
+  const result = await response.json().catch(()=>null);
+  if (!response.ok) throw Object.assign(new Error(result?.error || 'The ReSource API returned an unexpected response. Try again.'),{status:response.status});
+  if (!result) throw new Error('The ReSource API returned an unexpected response. Try again.');
   return result;
 }
 function notify(message) {
@@ -287,7 +290,7 @@ function about() {
   return heading('About Us','How ReSource supports industrial reuse.')+aboutContent();
 }
 function profileFields(item={},signup=false) {
-  const options=config.industryTypes.slice();
+  const options=industryTypes.slice();
   if (item.industry && !options.includes(item.industry)) options.unshift(item.industry);
   return label('Industry name',requiredText('name',item.name))+
     label('Industry type',select('industry',[['','Select industry type'],...options],item.industry||'',true))+
@@ -600,6 +603,7 @@ async function refreshWorkspace() {
     // Keep the last loaded dashboard while the connection is unavailable.
   }
 }
+landing();
 try {
   config=await api('config');
   try {

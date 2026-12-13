@@ -8,7 +8,7 @@ async function connect() {
 
     return { pool };
   }
-  if (process.env.VERCEL) throw new Error('DATABASE_URL is required on Vercel');
+  if (process.env.VERCEL) throw Object.assign(new Error('DATABASE_URL is required on Vercel'),{code:'DATABASE_NOT_CONFIGURED'});
   const { DatabaseSync } = await import('node:sqlite');
   const sqlite = new DatabaseSync(process.env.SQLITE_PATH || 'resource.sqlite');
   sqlite.exec('PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; ' + schema);
